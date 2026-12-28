@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102544">
+<title>AéroMémo · Mémoire de travail II</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132946;--muted:#576b83;--blue:#2559df;--soft:#eef4ff;--line:#dbe4ee;--bg:#f4f7fb;--teal:#087865;--bad:#b43244;--radius:19px;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{background:none;border:0;padding:0;line-height:1.28;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:translateY(1px)}button:disabled{cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #559cff;outline-offset:3px}
+[hidden]{display:none!important}svg{display:block;flex-shrink:0}p,h1,h2,h3{margin:0}h1,h2,h3{line-height:1.23;letter-spacing:-.03em}h2{font-size:20px}h3{font-size:16px}p{color:var(--muted)}
+.row,.between,.action,.logo,.nav,.inline{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.row{flex-wrap:wrap}.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1100px,93%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{height:68px}.logo{font-size:21px;font-weight:800;letter-spacing:-.9px;gap:10px}.mark{width:35px;height:35px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:#fff}.mark .ico{width:26px;height:26px}
+.nav{gap:12px}.nav button,.smallbtn{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-size:14px;padding:10px 12px;color:#425675}.nav button:hover,.smallbtn:hover{background:#edf2fa}.nav .ico{width:18px;height:18px}
+main{padding:24px 0 32px}.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#0d2347 10%,#153569 60%,#1d4d86 100%);border-radius:var(--radius);padding:30px 34px;display:flex;justify-content:center;flex-direction:column;min-height:144px;color:#fff;isolation:isolate}
+.hero h1{font-size:clamp(30px,3.8vw,43px);letter-spacing:-.045em;font-weight:730}.hero .eyebrow{display:flex;align-items:center;gap:9px;color:#adf2d8;margin-bottom:9px}.eyebrow{font-weight:700;font-size:11px;letter-spacing:.15em;text-transform:uppercase}.hero .eyebrow:before{content:"";width:22px;height:2px;background:currentColor}.air{height:100%;width:58%;position:absolute;right:0;top:0;z-index:-1}
+.layout{display:grid;grid-template-columns:1.48fr 1fr;gap:22px;margin-top:22px;align-items:start}
+.panel{padding:25px;background:#fff;border:1px solid #dee6ef;border-radius:var(--radius);box-shadow:0 3px 9px #1a365308,0 1px 2px #1a365306}
+.heading{display:flex;align-items:center;gap:10px;margin-bottom:19px}.heading .ico{color:var(--blue);width:22px;height:22px}
+.group{margin:0;padding:0;border:0;min-width:0}.group+.group,.ruleline{margin-top:22px}.fieldname,legend{font-size:14px;font-weight:650;display:block;margin:0 0 10px;padding:0;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{display:flex;flex-direction:column;position:relative;text-align:left;border:1.4px solid var(--line);border-radius:14px;min-height:137px;padding:15px 13px 13px;gap:5px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.tile .pic{width:36px;height:36px;background:#edf2fa;color:#446186;border-radius:10px;display:grid;place-items:center;margin-bottom:6px}.tile .pic .ico{height:23px;width:23px}
+.tile small{font-weight:400;color:var(--muted);font-size:13px;line-height:1.4;letter-spacing:0}
+.tile .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #c9d4e4;position:absolute;top:15px;right:13px}
+.tile[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 .6px var(--blue);background:#f1f6ff}.tile[aria-pressed=true] .pic{background:#dce9ff;color:var(--blue)}.tile[aria-pressed=true] .radio{background:var(--blue);border-color:var(--blue)}.tile[aria-pressed=true] .radio:after{content:"";display:block;width:7px;height:4px;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg);margin:3px 0 0 3px}
+.chips{display:flex;gap:7px}.chips button,.outline{flex:1;background:#fff;border:1px solid #d5dfeb;border-radius:10px;min-height:42px;font-size:14px;padding:8px 5px}
+.chips button[aria-pressed=true]{color:var(--blue);background:var(--soft);border-color:#799ef7;box-shadow:0 0 0 .5px #799ef7}
+@media (hover:hover){.chips button:hover,.tile:hover,.outline:hover{border-color:#5887ee;background:#f4f7ff}}
+.note{font-size:13.5px;line-height:1.45;margin-top:10px}.rulehint{display:flex;align-items:flex-start;gap:7px}.rulehint .ico{width:16px;height:16px;margin-top:2px}
+.break{height:1px;background:#e6ecf3;margin:21px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}.select,select{width:100%;background:#fff;border:1px solid #d4dfeb;min-height:43px;border-radius:10px;padding:8px 11px;font-weight:500;font-size:14px;outline-offset:1px;appearance:none}
+.select{position:relative;padding:0;border:0;display:block}.select select{padding-right:29px;overflow:hidden;text-overflow:ellipsis}.select .ico{position:absolute;right:10px;top:13px;width:17px;height:17px;pointer-events:none}
+.switchline{position:relative;display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px;font-weight:600;cursor:pointer;min-height:32px}.switchline small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:3px}
+.switch{flex:none;appearance:none;margin:0;height:24px;width:42px;background:#c6d0df;border-radius:15px;padding:3px;cursor:pointer;transition:background .15s}.switch:checked{background:var(--blue)}.switch:before{display:block;content:"";height:18px;width:18px;background:white;border-radius:50%;box-shadow:0 1px 3px #152c4833;transition:transform .15s}.switch:checked:before{transform:translateX(18px)}
+#right .heading{margin-bottom:0}#right .switchline{font-size:13px;gap:8px}#right .switch{width:36px;height:21px}.switch:checked:before{transform:translateX(18px)}#right .switch:before{width:15px;height:15px}#right .switch:checked:before{transform:translateX(15px)}
+#tier{margin-top:21px}.leveltxt{font-weight:650;font-size:14px;margin-bottom:10px}.leveltxt span:last-child{color:var(--blue);font-size:13px}
+#levels{position:relative;gap:8px}#levels button{min-height:39px;background:#f5f7fb;border-color:transparent;font-size:15px;color:#526885}#levels button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 2px 5px #2c63d526}
+.sliderbox{margin-top:21px;display:grid;gap:16px}.sliderbox label{font-size:14px;font-weight:550;display:block}.sliderbox label svg{width:17px;height:17px;color:#617897}.sliderbox output{min-width:59px;font-weight:650;text-align:right;color:var(--blue)}
+input[type=range]{cursor:pointer;width:100%;accent-color:var(--blue);margin:4px 0 0;display:block;appearance:none;background:transparent;height:22px;--v:0%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--blue) var(--v),#e2e8f1 var(--v))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:2px solid white;box-shadow:0 0 0 1px var(--blue),0 1px 3px #1849a837;border-radius:50%;background:var(--blue);margin-top:-6px}
+input[type=range]::-moz-range-track{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--blue) var(--v),#e2e8f1 var(--v))}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:2px solid white;box-shadow:0 0 0 1px var(--blue);border-radius:50%;background:var(--blue)}
+#length{width:128px}.duration{font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);margin:11px 0 0}.duration .ico{width:15px;height:15px}
+.primary{min-height:52px;border-radius:12px;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:650;padding:12px 19px;box-shadow:0 3px 6px #224eab18}.primary:hover{background:#174bc7}.primary .ico{width:19px;height:19px}#start{width:100%;margin-top:19px}
+#freeNote{font-size:14px;padding:16px;background:var(--soft);border-radius:12px;margin-top:18px}.foot{padding:18px 0 6px;justify-content:center;font-size:12px;color:var(--muted);text-align:center}.foot .ico{height:15px;width:15px}
+/* Séance */
+#session,#result{max-width:820px;margin:auto}.runhead{margin-bottom:20px}.runhead h2{font-size:clamp(18px,3vw,23px)}.runhead p{font-size:14px;margin-top:3px}
+#play{background:#102746;color:#fff;box-shadow:0 10px 24px #10274615;border-radius:22px;display:flex;flex-direction:column;align-items:stretch;min-height:min(65vh,560px);padding:24px 32px;position:relative;overflow:hidden}
+#play .smallbtn{color:#dbe7fd;background:#ffffff12}.progress{height:5px;border-radius:8px;background:#ffffff25;overflow:hidden;margin:17px 0}.progress i{display:block;height:100%;background:#82ebce}
+#state{min-height:27px;color:#99ebd9;letter-spacing:.11em;text-transform:uppercase;font-size:13px;font-weight:650;text-align:center}
+#stim{min-height:clamp(118px,24vh,222px);font-size:clamp(48px,10vw,94px);font-weight:650;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap}
+#clock{display:flex;justify-content:center;align-items:center;gap:12px;min-height:26px;margin:6px 0 15px;color:#d0def5;font-size:14px}.rail{width:min(70%,350px);height:5px;background:#ffffff20;border-radius:8px;overflow:hidden}.rail i{display:block;height:100%;background:#9cd8ff;transform-origin:left}
+#answers{text-align:center;margin:auto auto 0;width:100%;max-width:520px;min-height:92px;display:grid;align-content:center;gap:12px}#answers p,#play p{color:#c3d6ef}
+#answers button{border-radius:13px;padding:13px 10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;min-height:57px;width:100%;margin:auto}
+#answers .yes{background:#9debd6;color:#0b453a}#answers .no{background:#ffd6d7;color:#823242}
+#answers .next{background:white;color:var(--ink)}#answers .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}kbd{font:13px var(--mono);border:1px solid currentColor;border-radius:5px;padding:2px 6px;opacity:.8}
+#answers .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:350px;margin:auto;width:100%}#answers .pad button{color:white;background:#ffffff15;min-height:45px;padding:9px;font-size:21px;border:1px solid #ffffff0f;border-radius:10px}#answers .pad button:hover{background:#ffffff2e}
+#answers button:disabled{opacity:.42}#answers .num{max-width:350px;margin:auto;width:100%;min-height:47px}#answers output{display:block;font:600 36px/1.3 var(--mono);min-height:47px}#answers .pad button:active{background:#5791ec}
+#slots{justify-content:center;gap:9px;margin:0 auto 13px}#slots span{display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 14px;background:#1f3a5b;border-radius:10px;border:1px solid transparent;min-width:76px;font-weight:600;font-size:20px}#slots span.hot{color:#94f3d9;border-color:currentColor}#slots small{font-size:12px;color:#acc7e6}
+#pauseBox{text-align:center;margin:auto;padding:20px 0}#pauseBox p{margin:12px 0 23px}.center{display:flex;align-items:center;justify-content:center;gap:10px}.light{background:#fff;color:var(--ink);border-radius:11px;padding:14px 21px}
+#responseHint{text-align:center;font-size:14px;padding:16px 3px}.intro{max-width:640px;margin:26px auto;text-align:center;padding:35px}.intro h2{margin:10px 0 13px;font-size:27px}.intro p{max-width:460px;margin:0 auto 14px}.intro .primary{margin:22px auto 8px;min-width:220px}
+.demo{display:flex;align-items:center;justify-content:center;gap:9px;margin:22px auto 12px}.demo span{border-radius:12px;min-width:55px;min-height:58px;background:#edf2f9;display:grid;place-items:center;font-size:22px;font-weight:700}.demo .hit{color:var(--blue);background:#e8f0ff;box-shadow:inset 0 0 0 1px #7299ed}
+#result .performance{display:flex;align-items:center;gap:22px;margin-top:16px}.ring{background:conic-gradient(var(--blue) var(--pct),#e3ebf8 0);height:118px;width:118px;flex-shrink:0;border-radius:100%;display:grid;place-items:center}.ring b{display:grid;place-items:center;background:white;width:98px;height:98px;border-radius:50%;font-size:29px;letter-spacing:-1px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.metrics div{background:#f4f7fb;padding:13px;border-radius:12px;display:grid;gap:3px}.metrics strong{font-size:23px}.metrics small{font-size:13px;color:var(--muted)}
+#actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}#actions button{flex:auto;min-height:47px}#review{margin-top:22px}
+.listrow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e6ecf4;padding:14px 0;font-size:14px}.listrow .detail{font-size:13px;color:var(--muted);margin-top:3px}.listrow strong{white-space:nowrap}.righttxt{text-align:right}.good{color:var(--teal)}.bad{color:var(--bad)}
+dialog{background:white;border:1px solid var(--line);border-radius:20px;color:var(--ink);padding:24px;max-width:min(94vw,576px);max-height:88dvh;box-shadow:0 20px 70px #11224036}dialog::backdrop{background:#091b36a3}dialog h3{margin:19px 0 5px}dialog p{font-size:14px}dialog .between:first-child{margin-bottom:12px}dialog:has(#histList){width:min(94vw,576px)}dialog .listrow{align-items:center}#histList{max-height:51vh;overflow:auto}#histList .outline{flex:0 0 auto;padding:10px}
+.danger{color:var(--bad)}#help p strong{color:var(--ink)}#help .example{background:#f3f6fb;padding:16px;border-radius:13px;margin:12px 0}
+@media(max-width:980px){.layout{gap:15px;grid-template-columns:1.35fr 1fr}.panel{padding:19px}.tile{padding:12px 9px}.tile .radio{right:10px;top:12px}.tile small{font-size:12.5px}.tile{font-size:14px}.tiles,.chips{gap:6px}.chips button{font-size:13px}.select select{font-size:13px;padding-left:9px}}
+@media(max-width:820px){.layout{grid-template-columns:1fr;margin-top:15px}.hero{padding:23px;min-height:122px}.wrap{max-width:680px}.tile{padding:14px;font-size:15px;min-height:120px}.tile small{font-size:13px}.chips button{font-size:14px}.air{right:-10%;width:61%}main{padding-top:17px}.nav{gap:0}.hero h1{max-width:66%}.select select{font-size:14px}.foot{padding:10px 0}}
+@media(max-width:540px){.wrap{width:calc(100% - 26px)}header .wrap{height:58px}.logo{font-size:18px;gap:7px}.mark{width:30px;height:30px;border-radius:9px}.mark .ico{width:22px;height:22px}.nav button{font-size:13px;gap:5px;padding:9px 7px}.nav .ico{width:16px;height:16px}.hero{border-radius:16px;padding:19px 18px;min-height:118px}.hero .eyebrow{font-size:9.5px;letter-spacing:.13em;gap:6px;margin-bottom:8px}.hero h1{font-size:clamp(24px,6.6vw,32px);max-width:60%;line-height:1.1}.air{width:71%;right:-17%}.panel{padding:17px 15px;border-radius:16px}.heading{margin-bottom:15px;gap:8px}h2{font-size:18px}.tiles{gap:6px}.tile{font-size:13px;min-height:111px;padding:10px 7px;gap:4px;line-height:1.22}.tile .pic{width:30px;height:30px;margin-bottom:4px;border-radius:8px}.tile .pic .ico{width:19px;height:19px}.tile small{font-size:11.5px;line-height:1.25}.tile .radio{right:7px;top:10px;width:15px;height:15px}.tile[aria-pressed=true] .radio:after{margin:2px 0 0 2px}
+.chips{gap:4px}.chips button{font-size:12.5px;padding:7px 3px;min-height:40px}.two{gap:8px}.select select{font-size:13px;padding:8px 24px 8px 8px}.select .ico{right:6px}.group+.group,.ruleline{margin-top:17px}.note,.switchline small{font-size:12.5px}.break{margin:16px 0}.switchline,.fieldname,legend{font-size:13.5px}.foot{font-size:11px}
+#play{padding:17px 13px;min-height:min(70svh,570px);border-radius:17px}#play.padMode{min-height:0}#play.padMode #stim{min-height:86px;font-size:48px}#play.padMode #state{min-height:20px}.padMode .progress{margin:10px 0}#play.padMode #clock{margin:2px 0 6px}#answers kbd{display:none}#answers .pair{gap:8px}#answers button{font-size:16px;gap:6px;min-height:57px}#answers .pad button{min-height:44px}.runhead .smallbtn{font-size:0;gap:0;padding:10px}.runhead{margin-bottom:12px}#slots span{min-width:57px;font-size:18px;padding:7px 10px}#responseHint{font-size:13px;padding:11px 1px}.intro{margin:10px auto;padding:23px 15px}.intro h2{font-size:23px}.intro p{font-size:14px}.demo span{min-width:50px;min-height:52px}
+#result .performance{gap:13px}.ring{width:89px;height:89px}.ring b{width:74px;height:74px;font-size:23px}.performance p{font-size:13px}.metrics{gap:6px}.metrics div{padding:11px 7px}.metrics small{font-size:12px}.metrics strong{font-size:20px}#actions{gap:7px}#actions button{font-size:14px;padding:9px}dialog{padding:18px}.listrow{font-size:13px;gap:7px}.listrow .detail{font-size:12px}dialog .outline{font-size:12px!important}.listrow .ico{width:16px;height:16px}}
+@media(max-width:370px){.nav button{font-size:12px;padding:7px 4px}.nav button .ico{display:none}.chips button{font-size:11px}.tile{font-size:12.5px}.tile small{font-size:11px}.tile .radio{width:13px;height:13px}.tile[aria-pressed=true] .radio:after{width:5px;height:3px}.select select{font-size:12px}.panel{padding:14px 10px}.hero .eyebrow{font-size:8.5px}.logo{font-size:17px}}
+@media(max-height:540px) and (orientation:landscape){body.running header,body.running .runhead,body.running #responseHint{display:none}body.running main{padding:6px 0}#play{min-height:93svh;padding:10px 15px}#stim{min-height:68px;font-size:49px}.progress{margin:4px 0}#clock{margin:0 auto 5px}#play.padMode #board{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px}#answers .pad button{min-height:32px;padding:5px}#answers .num{min-height:35px;padding:4px}#answers output{font-size:25px;min-height:31px}#answers{gap:5px;min-height:62px}#slots{margin-bottom:2px}#slots span{padding:2px 7px}#state{min-height:22px}}
+
+#seconds{min-width:51px;text-align:right;font-variant-numeric:tabular-nums}
+#stim{font-size:clamp(39px,10vw,94px)}
+@media(max-width:540px){#stim{font-size:clamp(35px,10vw,52px)}#slots span{min-width:57px}.intro{margin-top:7px}.two>*{min-width:0}}
+@media(max-width:540px) and (max-height:730px){body.running header{display:none}body.running main{padding-top:9px}#play.padMode #stim{min-height:44px;font-size:35px}#answers .pad button{padding:7px;min-height:40px}#answers .num{padding:6px;min-height:43px}#answers{gap:7px}}
+</style>
+</head>
+<body>
+<header><div class="wrap between">
+<div class="logo"><span class="mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M3 19 28 5 18 29 14 19 3 19Z" fill="#fff"/><path d="M14 19 28 5 10 16Z" fill="#85cdfb"/><path d="M6 23H11M3 27H8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>AéroMémo</div>
+<nav class="nav"><button data-act="history"><i data-i="hist"></i>Historique</button><button data-act="guide"><i data-i="help"></i>Guide</button></nav>
+</div></header>
+<main class="wrap">
+<section id="home">
+<div class="hero">
+<svg class="air" viewBox="0 0 610 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M0 31V0H31" stroke="#a2c6ff" stroke-width=".75" opacity=".23" fill="none"/></pattern>
+<linearGradient id="wash"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".36" stop-color="#fff"/></linearGradient>
+<mask id="fade"><rect width="610" height="150" fill="url(#wash)"/></mask>
+<linearGradient id="wing" x2="0.35" y2="1"><stop stop-color="#f8fdff"/><stop offset=".65" stop-color="#d9e8ff"/><stop offset="1" stop-color="#89b0e2"/></linearGradient>
+</defs>
+<g mask="url(#fade)">
+<rect width="610" height="150" fill="url(#grid)"/>
+<g fill="none" stroke="#83b5eb" stroke-width=".9" opacity=".37">
+<circle cx="426" cy="76" r="151"/><circle cx="426" cy="76" r="118"/><circle cx="426" cy="76" r="86"/><circle cx="426" cy="76" r="62" stroke-dasharray="2 5"/>
+<path d="M160 -8 239 70 206 110 275 161 M365 -15 515 150 M612 9 514 103 556 161 M120 90 475 74 580 30" stroke-dasharray="4 7"/>
+<path d="M426 0V150M305 76H560M418 14H434M418 138H434M364 68V84M488 68V84"/>
+</g>
+<path d="M0 125C94 151 127 43 219 84 S315 154 422 76 S545 23 635 -31" stroke="#a1efd8" stroke-width="2.2" stroke-linecap="round" fill="none" stroke-dasharray="5 8"/>
+<g fill="#9cf2d7"><circle cx="219" cy="84" r="4.3"/><circle cx="219" cy="84" r="9" stroke="#acffeb" fill="none"/><circle cx="551" cy="14" r="3"/>
+<path d="M159 31H171 M165 25V37 M526 117H538M532 111V123" stroke="#9aceff" stroke-width="1.5"/></g>
+<g transform="translate(426 76) rotate(55) scale(.93)">
+<path d="M-59 30 0 -7 59 30V20L9 -22H-9L-59 20Z M-21 56 0 50 21 56V51L0 39 -21 51Z" fill="#061a363b" transform="translate(5 4)"/>
+<g fill="#aac7eb"><rect x="-29" y="-16" height="21" width="9" rx="4"/><rect x="20" y="-16" height="21" width="9" rx="4"/></g>
+<path d="M-4 -24 -54 12Q-59 15 -59 20L-59 25 -6 9 6 9 59 25V20Q59 15 54 12L4 -24Z" fill="url(#wing)"/>
+<path d="M-3 32 -21 48V54L0 48 21 54V48L3 32Z" fill="url(#wing)"/>
+<path d="M0 -63C-6 -62 -8 -49 -8 -42V16L-4 40Q-2 54 0 56Q2 54 4 40L8 16V-42C8 -49 6 -62 0 -63Z" fill="url(#wing)"/>
+<path d="M0 -62C4 -57 5 -51 5 -39V18L0 56Q3 50 5 35L8 16V-42Q8 -58 0 -62Z" fill="#acc6e8"/>
+<path d="M-5 -48Q0 -53 5 -48V-45Q0 -48 -5 -45Z" fill="#446d9f"/>
+<path d="M0 27V55M-12 7 -49 18M12 7 49 18" stroke="#759cca" stroke-width="1"/>
+</g></g></svg>
+<div class="eyebrow">Entraînement PSY1</div><h1>Mémoire de travail II</h1>
+</div>
+<div class="layout">
+<section class="panel">
+<h2 class="heading"><i data-i="layers"></i>Mode d’entraînement</h2>
+<fieldset class="group"><legend hidden>Type d’exercice</legend><div class="tiles" id="modes">
+<button class="tile" data-mode="calc"><span class="pic"><i data-i="calc"></i></span><span class="radio"></span>Calcul seul<small>Trouve le résultat.</small></button>
+<button class="tile" data-mode="mem"><span class="pic"><i data-i="brain"></i></span><span class="radio"></span>Mémoire seule<small>Compare des nombres.</small></button>
+<button class="tile" data-mode="mix"><span class="pic"><i data-i="planes"></i></span><span class="radio"></span>Mode complet<small>Calcule et compare.</small></button>
+</div></fieldset>
+<fieldset class="group" id="ruleBox"><legend>Référence de comparaison</legend>
+<div class="chips" id="rules"><button data-rule="0">X fixe</button><button data-rule="1">1-back</button><button data-rule="2">2-back</button><button data-rule="3">3-back</button><button data-rule="4">4 phases</button></div>
+<p class="note rulehint"><i data-i="info"></i><span id="ruleNote"></span></p>
+</fieldset>
+<div class="two ruleline">
+<label id="mathBox"><span class="fieldname">Opérations</span><span class="select"><select id="ops"><option value="both">Mixtes (+ et −)</option><option value="plus">Additions</option><option value="minus">Soustractions</option></select><i data-i="down"></i></span></label>
+<label><span class="fieldname" id="diffTitle">Difficulté du calcul</span><span class="select"><select id="diff"><option value="0">Facile · 0 à 20</option><option value="1">Standard · 0 à 99</option><option value="2">Avec signes · −99 à 99</option></select><i data-i="down"></i></span></label>
+</div>
+<div id="hintBox"><div class="break"></div>
+<label class="switchline"><span>Afficher les cases mémoire<small id="caseNote">Montre les valeurs précédentes et la case à comparer.</small></span><input type="checkbox" class="switch" id="assist"></label>
+</div>
+</section>
+<section class="panel" id="right">
+<div class="between"><h2 class="heading"><i data-i="speed"></i>Cadence</h2><label class="switchline">Sans chrono<input class="switch" type="checkbox" id="free"></label></div>
+<div id="timing">
+<div id="tier"><div class="between leveltxt"><span id="levelLabel">Palier 1</span><span id="speedName"></span></div>
+<div id="levels" class="chips" role="group" aria-label="Paliers de vitesse"></div></div>
+<div id="sliders" class="sliderbox"></div>
+</div>
+<p id="freeNote" hidden>Tu choisis quand masquer chaque élément et quand passer au suivant. Pas de limite de temps.</p>
+<div class="break"></div>
+<label class="between" for="length"><strong style="font-size:14px" id="lenLabel">Questions</strong><span class="select" id="length"><select id="count" aria-label="Nombre de questions"><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>50</option><option>100</option></select><i data-i="down"></i></span></label>
+<button class="primary" data-act="start" id="start"><i data-i="play"></i>Démarrer la séance</button>
+<p class="duration"><i data-i="clock"></i><span id="estimate"></span></p>
+</section>
+</div>
+<div class="foot center">Entraînement indépendant · Utilisable hors ligne</div>
+</section>
+<section id="session" hidden>
+<div class="between runhead"><div><h2 id="runTitle"></h2><p id="runSub"></p></div><button class="smallbtn" data-act="stop" aria-label="Quitter la séance"><i data-i="x"></i>Quitter</button></div>
+<div id="brief" class="panel intro"></div>
+<div id="play" hidden>
+<div class="between"><b id="counter"></b><button class="smallbtn" data-act="pause" id="pause"><i data-i="pause"></i>Pause</button></div>
+<div class="progress"><i id="progress"></i></div>
+<div id="pauseBox" hidden><h2>En pause</h2><p>Le chrono est arrêté.</p><div class="center"><button class="light" data-act="resume">Reprendre</button><button class="smallbtn" data-act="quit">Quitter</button></div></div>
+<div id="board">
+<div id="screen"><div id="state" aria-live="polite"></div><div id="stim"></div>
+<div class="row" id="slots"></div><div id="clock"><div class="rail"><i id="bar"></i></div><span id="seconds"></span></div></div>
+<div id="answers"></div>
+</div></div>
+<p id="responseHint"></p>
+</section>
+<section id="result" hidden></section>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+<div class="between"><h2 id="modalTitle"></h2><button class="smallbtn" aria-label="Fermer" data-act="close"><i data-i="x"></i></button></div><div id="modalBody"></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+hist:'<path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2"/>',
+help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.45C12 12.5 12 13 12 14m0 3h.01"/>',
+layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+calc:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" stroke-width="2"/>',
+brain:'<path d="M12 5a3 3 0 0 0-6 0v1a4 4 0 0 0-2 6 4 4 0 0 0 1 6 3.5 3.5 0 0 0 7 0V5a3 3 0 0 1 6 0v1a4 4 0 0 1 2 6 4 4 0 0 1-1 6 3.5 3.5 0 0 1-7 0M6 6l1 2m10 0 1-2M4 12h2m12 0h2M8 15q4-1 4-5 0 4 4 5"/>',
+planes:'<path d="M12 2c-1.6 0-2 2-2 3v4L2 14v2l8-2v5l-3 2v1l5-1 5 1v-1l-3-2v-5l8 2v-2l-8-5V5c0-1-.4-3-2-3Z" transform="rotate(35 12 12)"/>',
+down:'<path d="m6 9 6 6 6-6"/>',info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9h.01"/>',
+speed:'<path d="M3 18a10 10 0 1 1 18 0H3zM12 14l5-6M6 12l1 1M9 7l.5 1"/><circle cx="12" cy="14" r="1"/>',
+clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+eye:'<path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',gap:'<path d="M3 5v14M21 5v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/>',
+reply:'<path d="M9 3h6m-3 0v3m6 2 2-2m-8 9 3-4"/><circle cx="12" cy="14" r="8"/>',
+play:'<path fill="currentColor" d="M6 4a1.2 1.2 0 0 1 2-1l13 8a1.2 1.2 0 0 1 0 2L8 21a1.2 1.2 0 0 1-2-1Z" stroke="none"/>',
+x:'<path d="m5 5 14 14m0-14L5 19"/>',check:'<path d="m4 12 5 5 11-11"/>',erase:'<path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6"/>',arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>'};
+const ico=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">'+paths[k]+'</svg>';
+document.querySelectorAll('[data-i]').forEach(x=>x.outerHTML=ico(x.dataset.i));
+const modes={calc:'Calcul seul',mem:'Mémoire seule',mix:'Mode complet'};
+const rules=['X fixe','1-back','2-back','3-back','4 phases'];
+const rhythms=[[3,6,6],[2,4,4],[1.5,3,3],[1,2.5,2.5],[.75,2,2]];
+const levels=['Découverte','Progression','Intermédiaire','Rapide','Rythme cible'];
+const key='aeromemo-mt2-v1', histKey=key+'-history';
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+function valid(c){return c&&['calc','mem','mix'].includes(c.mode)&&[0,1,2,3,4].includes(c.rule)&&['plus','minus','both'].includes(c.ops)&&[0,1,2].includes(c.diff)&&[5,10,15,20,25,50,100].includes(c.count)&&typeof c.free==='boolean'&&typeof c.assist==='boolean'&&Array.isArray(c.t)&&c.t.length===3&&c.t.every((v,i)=>Number.isFinite(v)&&v>=(i?.5:0)&&v<=10)}
+const defaults={mode:'mix',rule:2,diff:0,ops:'both',count:10,assist:false,free:false,t:[...rhythms[0]]};
+let c=read(key,null);if(!valid(c))c=defaults;
+let hist=read(histKey,[]);if(!Array.isArray(hist))hist=[];
+hist=hist.filter(h=>h&&valid(h.c)&&[h.rate,h.date,h.score,h.total,h.ms].every(Number.isFinite)).slice(0,40);
+const fmt=x=>String(x).replace('.',',').replace('-','−');
+const sec=x=>fmt(x)+' s';
+const duration=s=>{let x=Math.round(s);return (x<60?x+' s':Math.floor(x/60)+' min '+(x%60?String(x%60).padStart(2,'0')+' s':''))};
+function pal(v=c){return rhythms.findIndex(t=>t.every((x,j)=>v.t[j]===x))}
+const labelPal=v=>v.free?'Sans chrono':pal(v)===-1?'Personnalisé':'Palier '+(pal(v)+1);
+const series=v=>v.mode==='calc'?[0]:v.rule===4?[0,1,2,3]:[v.rule];
+function ruleText(n,mode){
+ const what=mode==='mem'?'le nombre':'le résultat';
+ return n===4?'Quatre séries à la suite : X fixe, 1-back, 2-back puis 3-back.':n===0?'Compare '+what+' à une valeur X donnée au début de la série.':
+ 'Compare '+what+' à celui d’il y a '+(n===1?'un tour.':n===2?'deux tours.':'trois tours.');
+}
+$('levels').innerHTML=levels.map((n,i)=>'<button data-level="'+i+'" title="'+n+'" aria-label="Palier '+(i+1)+' : '+n+'">'+(i+1)+'</button>').join('');
+$('sliders').innerHTML=['Pause entre les calculs','Affichage du calcul','Temps de réponse'].map((l,i)=>'<label for="s'+i+'"><span class="between"><span class="inline">'+ico(['gap','eye','reply'][i])+'<span id="sl'+i+'">'+l+'</span></span><output id="o'+i+'" for="s'+i+'"></output></span><input type="range" min="'+(i?.5:0)+'" max="10" step=".25" id="s'+i+'"></label>').join('');
+function settings(){
+ const mem=c.mode==='mem',calc=c.mode==='calc',p=pal(),ns=series(c);
+ for(let k of ['mode','rule','level'])document.querySelectorAll('[data-'+k+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]===String(k==='level'?p:c[k]))));
+ $('ruleBox').hidden=calc;$('mathBox').hidden=mem;$('mathBox').parentElement.style.gridTemplateColumns=mem?'1fr':'';
+ $('diffTitle').textContent=mem?'Nombres à mémoriser':'Difficulté du calcul';
+ $('ruleNote').textContent=ruleText(c.rule,c.mode);
+ $('hintBox').hidden=calc||c.rule===0;
+ $('caseNote').textContent=c.rule===4?'Aide active uniquement pour les phases 1, 2 et 3-back.':'Montre les valeurs précédentes et la case à comparer.';
+ $('sl0').textContent=mem?'Pause entre les nombres':'Pause entre les calculs';$('sl1').textContent=mem?'Affichage du nombre':'Affichage du calcul';
+ $('levelLabel').textContent=labelPal(c);$('speedName').textContent=levels[p]||'Réglage libre';
+ $('timing').hidden=c.free;$('freeNote').hidden=!c.free;
+ for(let i=0;i<3;i++){let el=$('s'+i);el.value=c.t[i];el.style.setProperty('--v',(el.value-el.min)/(el.max-el.min)*100+'%');$('o'+i).textContent=sec(c.t[i]);el.setAttribute('aria-valuetext',sec(c.t[i]))}
+ for(let k of ['free','assist'])$(k).checked=c[k];
+ for(let k of ['diff','ops','count'])$(k).value=c[k];
+ const q=c.count*ns.length,warm=ns.reduce((a,b)=>a+b,0);
+ $('lenLabel').textContent=ns.length===1?'Questions':'Questions par phase';
+ $('estimate').textContent=(c.free?'À ton rythme': 'Environ '+duration(3*ns.length+(q+warm)*c.t.reduce((a,b)=>a+b,0)))+' · '+q+' questions'+(warm?' + '+warm+' amorce'+(warm>1?'s':''):'');
+ write(key,c)
+}
+for(const k of ['free','assist','ops','count','diff'])$(k).onchange=e=>{c[k]=e.target.type==='checkbox'?e.target.checked:k==='ops'?e.target.value:+e.target.value;settings()};
+for(let i=0;i<3;i++)$('s'+i).oninput=e=>{c.t[i]=+e.target.value;settings()};
+function pick(k,v){if(k==='level'){c.t=[...rhythms[v]];c.free=false}else c[k]=k==='mode'?v:+v;settings()}
+settings();
+// Tous les tirages ont un résultat entier représentable dans la plage demandée.
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function expression(v,conf,avoid='',near=null){
+ const cap=[20,99,99][conf.diff],lo=conf.diff===2?-cap:0;
+ const op=conf.ops==='both'?(rand(0,1)?'+':'−'):conf.ops==='plus'?'+':'−';
+ let s;
+ for(let j=0;j<40;j++){
+   let x=op==='+'?rand(Math.max(lo,v-cap),Math.min(cap,v-lo)):rand(Math.max(lo,v+lo),Math.min(cap,v+cap));
+   let b=op==='+'?v-x:x-v;
+   if(j<26&&(!x||!b)&&Math.abs(v)!==0&&!(conf.diff!==2&&op==='−'&&v===cap))continue;
+   if(j<18&&near!==null&&conf.diff!==2&&op==='−'&&x<near)continue;
+   s=fmt(x)+' '+op+' '+(b<0?'('+fmt(b)+')':fmt(b));
+   if(s!==avoid)break;
+ }
+ return s
+}
+function makeList(n,conf){
+ const cap=[20,99,99][conf.diff],lo=conf.diff===2?-cap:0,base=rand(lo+3,cap-3);
+ const items=[],N=conf.count;
+ const expected=Array.from({length:N},(_,i)=>i<Math.floor(N/2)+(N%2?rand(0,1):0));
+ for(let j=N-1;j>0;j--){let z=rand(0,j);[expected[j],expected[z]]=[expected[z],expected[j]]}
+ const num=()=>rand(lo,cap);
+ for(let i=0;i<N+n;i++){
+   const ref=n?items[i-n]?.v:base,warm=i<n;
+   let v=num();
+   if(conf.mode!=='calc'&&!warm){
+     if(expected[i-n])v=ref;
+     else {
+       if(rand(0,1))v=ref+[1,-1,2,-2,5,-5,10,-10][rand(0,7)];
+       while(v===ref||v<lo||v>cap)v=num();
+     }
+   }
+   const expr=conf.mode==='mem'?fmt(v):expression(v,conf,n?items[i-n]?.expr:'',ref);
+   items.push({v,expr,ref,warm,n,index:i});
+ }
+ return {items,base}
+}
+function switchView(id){
+ for(const x of ['home','session','result'])$(x).hidden=x!==id;
+ document.body.classList.remove('running');scrollTo(0,0);
+}
+let g=null,timer=0,frame=0,deadline=0,remaining=0,scheduled=null;
+function clearTime(){clearTimeout(timer);cancelAnimationFrame(frame);scheduled=null}
+function animate(){
+ const left=Math.max(0,deadline-performance.now());
+ $('bar').style.transform='scaleX('+Math.min(1,left/g.span)+')';
+ $('seconds').textContent=sec(Math.ceil(left/100)/10);
+ if(left>0)frame=requestAnimationFrame(animate)
+}
+function schedule(ms,cb,clock=true,span=ms){
+ clearTime();
+ if(ms<=0){cb();return}
+ g.span=span;g.timed=clock;scheduled=cb;deadline=performance.now()+ms;
+ $('clock').style.visibility=clock?'visible':'hidden';
+ if(clock)animate();
+ timer=setTimeout(()=>{clearTime();cb()},ms)
+}
+const action=(act,txt,cls='primary')=>'<button class="'+cls+'" data-act="'+act+'">'+txt+'</button>';
+function nameFor(v){return modes[v.mode]+(v.mode==='calc'?'':' · '+rules[v.rule])}
+function start(v=c){
+ clearTime();c=JSON.parse(JSON.stringify(v));settings();
+ g={cfg:c,ns:series(c),stage:0,rows:[],paused:false,phase:'brief',solo:c.mode==='calc',mem:c.mode==='mem',pausedMs:0};
+ switchView('session');brief()
+}
+function brief(){
+ clearTime();document.body.classList.remove('running');g.phase='brief';g.paused=false;
+ const n=g.n=g.ns[g.stage];Object.assign(g,makeList(n,c));g.i=0;g.cells=Array(n).fill(null);g.guide=!!(n&&c.assist);
+ $('runTitle').textContent=modes[c.mode]+(g.solo?'':' · '+rules[n]);$('runSub').textContent=(g.ns.length>1?'Phase '+(g.stage+1)+' / 4 · ':'')+labelPal(c)+' · '+c.count+' questions';
+ $('play').hidden=true;$('brief').hidden=false;$('responseHint').hidden=true;
+ const seq=[7,12,5,7].slice(0,n).concat(7);
+ const demo=n?seq.map((v,j)=>'<span class="'+(j===0||j===n?'hit':'')+'">'+v+'</span>').join(''):'';
+ const task=g.solo?'Calcule, puis saisis le résultat une fois l’opération masquée.':n?ruleText(n,c.mode):'Compare chaque '+(g.mem?'nombre':'résultat')+' à la valeur X. Elle ne change pas pendant la série.';
+ const tip=g.solo?'Utilise le pavé à l’écran ou le clavier. Valide avec Entrée.':n?'Les '+(n===1?'deux nombres en bleu sont identiques. Mémorise le premier élément sans répondre.':'deux nombres en bleu sont identiques. Mémorise les '+n+' premiers éléments sans répondre.'):'Mémorise cette valeur avant de démarrer.';
+ $('brief').innerHTML='<div class="eyebrow" style="color:var(--blue)">'+(g.ns.length>1?'Phase '+(g.stage+1)+' sur 4':'Consigne')+'</div><h2>'+(g.solo?'Calcul mental':n?rules[n]:'X = '+fmt(g.base))+'</h2><p>'+task+'</p>'+(n?'<div class="demo">'+demo+'</div>':'')+'<p>'+tip+'</p>'+(!g.solo?'<div class="center" style="font-size:14px;flex-wrap:wrap"><b style="color:var(--teal)">← Correct : même valeur</b><b style="color:var(--bad)">→ Incorrect : valeur différente</b></div>':'')+'<div class="break"></div><p class="note">'+(c.free?'Avance à ton rythme avec les boutons ou la touche Espace.':'Pause : '+sec(c.t[0])+' · Affichage : '+sec(c.t[1])+' · Réponse : '+sec(c.t[2])+'<br>Une réponse hors délai compte comme une erreur.')+'</p>'+action('go',ico('play')+'Commencer');
+ scrollTo(0,0)
+}
+function running(){
+ $('brief').hidden=true;$('play').hidden=false;$('pauseBox').hidden=true;$('board').hidden=false;$('pause').hidden=false;
+ $('responseHint').hidden=false;
+ $('responseHint').textContent=g.solo?'Saisis le résultat et valide.':(g.n?(g.n===1?'Compare à la valeur précédente.':'Compare à la valeur d’il y a '+g.n+' tours.'):'Compare à X'+(c.assist?' = '+fmt(g.base):'')+'.')+' Même valeur : Correct. Sinon : Incorrect.';
+ document.body.classList.add('running');scrollTo(0,0);
+ phase('ready','Prépare-toi','3');countdown(3);
+}
+function countdown(k){$('stim').textContent=k;schedule(1000,k===1?begin:()=>countdown(k-1),false)}
+function phase(k,label,txt=''){
+ clearTime();g.phase=k;$('state').textContent=label;$('stim').textContent=txt;$('answers').innerHTML='';$('slots').innerHTML='';$('clock').style.visibility='hidden';
+ $('play').classList.toggle('padMode',g.solo&&k==='answer');
+}
+function begin(){
+ g.item=g.items[g.i];g.input='';
+ const it=g.item,n=g.n;
+ $('counter').textContent=it.warm?'Amorce '+(g.i+1)+' / '+n:'Question '+(g.i-n+1)+' / '+c.count;
+ $('progress').style.width=(100*g.i/g.items.length)+'%';
+ if(!c.free&&c.t[0]){phase('gap','');schedule(c.t[0]*1000,showItem,false)}else showItem()
+}
+function slots(){
+ if(!g.guide)return;
+ $('slots').innerHTML=g.cells.map((v,j)=>'<span class="'+(g.i%g.n===j?'hot':'')+'"><small>'+('ABC'[j])+'</small>'+(v===null?'—':fmt(v))+'</span>').join('')
+}
+function showItem(){
+ const it=g.item;phase('show',it.warm?(g.mem?'Mémorise':'Calcule et mémorise'):g.mem?'Observe':'Calcule',it.expr);
+ slots();
+ if(c.free)$('answers').innerHTML=action('mask',it.warm?'J’ai mémorisé':'Masquer et répondre','next');
+ else schedule(c.t[1]*1000,mask)
+}
+function updateCell(){if(g.n)g.cells[g.i%g.n]=g.item.v}
+function mask(){
+ if(g.item.warm){
+   updateCell();phase('hold','Mémorisation');slots();
+   $('answers').innerHTML='<p>Aucune réponse à donner.</p>';
+   if(c.free)$('answers').innerHTML+=action('next','Élément suivant '+ico('arrow'),'next');
+   else schedule(c.t[2]*1000,next);
+   return
+ }
+ phase('answer',g.solo?'Ton résultat':g.n?'Même valeur qu’il y a '+g.n+' tour'+(g.n>1?'s':'')+' ?':'Égal à X ?',g.solo?'':'?');
+ slots();
+ if(g.solo){
+   $('answers').innerHTML='<output id="typed" aria-live="polite">…</output><div class="pad">'+['1','2','3','4','5','6','7','8','9','sign','0','erase'].map(k=>'<button data-key="'+k+'" '+(k==='sign'&&c.diff!==2?'disabled':'')+' aria-label="'+(k==='sign'?'Changer le signe':k==='erase'?'Effacer':k)+'">'+(k==='sign'?'±':k==='erase'?ico('erase'):k)+'</button>').join('')+'</div><button class="yes num" data-act="submit" id="validNum" disabled>Valider '+ico('check')+'</button>';
+ }else{
+   $('answers').innerHTML='<div class="pair">'+action('yes','<kbd>←</kbd>'+ico('check')+'Correct','yes')+action('no',ico('x')+'Incorrect<kbd>→</kbd>','no')+'</div>';
+ }
+ g.at=performance.now();
+ if(!c.free)schedule(c.t[2]*1000,()=>record(null))
+}
+function typeKey(k){
+ if(!g||g.paused||!g.solo||g.phase!=='answer')return;
+ if(k==='erase')g.input=g.input.slice(0,-1);
+ else if(k==='sign'&&c.diff===2)g.input=g.input[0]==='-'?g.input.slice(1):'-'+g.input;
+ else if(/^\d$/.test(k)&&g.input.replace('-','').length<3)g.input+=k;
+ $('typed').textContent=g.input?fmt(g.input):'…';
+ $('validNum').disabled=!/\d/.test(g.input)
+}
+function record(a){
+ if(!g||g.paused||g.phase!=='answer')return;
+ const rt=a===null?null:Math.round(performance.now()-g.at);
+ if(!c.free&&performance.now()>=deadline)a=null;
+ clearTime();let it=g.item,expected=g.solo?it.v:it.v===it.ref;
+ let ok=a===expected;
+ g.rows.push({...it,expected,answer:a,ok,rt:a===null?null:rt,stage:g.stage,prev:g.n?g.items[g.i-g.n].expr:''});
+ updateCell();
+ if(c.free){
+   phase('feedback',a===null?'Sans réponse':ok?'Bonne réponse':'À revoir',fmt(it.v));
+   $('state').style.color=ok?'#99ebd9':'#ffb8bf';
+   $('answers').innerHTML='<p>'+detail(g.rows.at(-1),g.solo,g.mem)+'</p>'+action('next',g.i===g.items.length-1?(g.stage+1<g.ns.length?'Phase suivante':'Voir le bilan'):'Suivant '+ico('arrow'),'next')
+ }else{
+   phase('saved',a===null?'Temps écoulé':'Réponse enregistrée',a===null?'—':'✓');
+   if(a===null)next();else schedule(Math.max(0,Math.round(c.t[2]*1000-rt)),next,false);
+ }
+}
+function next(){
+ $('state').style.color='';
+ g.i++;
+ if(g.i<g.items.length)begin();
+ else if(++g.stage<g.ns.length)brief();
+ else finish()
+}
+function pause(){
+ if(!g||g.paused||g.phase==='brief')return;
+ g.paused=true;g.pauseStart=performance.now();remaining=Math.max(0,deadline-g.pauseStart);g.resumeCb=scheduled;clearTime();
+ $('board').hidden=true;$('pauseBox').hidden=false;$('pause').hidden=true;$('responseHint').hidden=true
+}
+function resume(){
+ if(!g||!g.paused)return;
+ if(g.phase==='answer')g.at+=performance.now()-g.pauseStart;
+ g.paused=false;$('board').hidden=false;$('pauseBox').hidden=true;$('pause').hidden=false;$('responseHint').hidden=false;
+ if(g.resumeCb)schedule(remaining,g.resumeCb,g.timed,g.span)
+}
+function quit(){clearTime();g=null;$('state').style.color='';switchView('home');settings()}
+function detail(r,solo,mem){
+ const math=mem?fmt(r.v):r.expr+' = '+fmt(r.v);
+ if(solo)return math;
+ return math+' · '+(r.n?'Il y a '+r.n+' tour'+(r.n===1?'':'s')+' : '+(mem?'':r.prev+' = '):'X = ')+fmt(r.ref);
+}
+const replyName=v=>v===null?'Hors délai':typeof v==='number'?fmt(v):v?'Correct':'Incorrect';
+let errorsOnly=false;
+function review(){
+ const rows=g.rows.map((r,j)=>r.ok&&errorsOnly?'':'<div class="listrow"><div><b class="'+(r.ok?'good':'bad')+'">N° '+(j+1)+' · '+(r.ok?'Juste':r.answer===null?'Hors délai':'Erreur')+'</b>'+(g.ns.length>1?' · '+rules[r.n]:'')+'<div class="detail">'+detail(r,g.solo,g.mem)+'</div></div><div class="righttxt">Toi : '+replyName(r.answer)+'<div class="detail">Attendu : <b>'+replyName(r.expected)+'</b></div></div></div>').join('');
+ $('review').innerHTML='<div class="between"><h3>Correction</h3>'+action('filter',errorsOnly?'Tout voir':'Erreurs seules','smallbtn')+'</div><div style="margin-top:12px">'+(rows||'<p>Aucune erreur dans cette séance.</p>')+'</div>'
+}
+function finish(){
+ clearTime();switchView('result');g.phase='done';
+ let rows=g.rows,total=rows.length,score=rows.filter(r=>r.ok).length,miss=rows.filter(r=>r.answer===null).length;
+ let rate=Math.round(score/total*100),answered=rows.filter(r=>r.rt!==null),ms=answered.length?Math.round(answered.reduce((s,r)=>s+r.rt,0)/answered.length):0;
+ let p=pal(c),up=p!==-1&&p<4&&!c.free,assisted=c.assist&&!g.solo&&c.rule!==0;
+ hist.unshift({score,total,rate,ms,c:JSON.parse(JSON.stringify(c)),date:Date.now()});hist=hist.slice(0,40);
+ const saved=write(histKey,hist);
+ let advice=miss/total>=.2?'Allonge le temps de réponse pour la prochaine série.':rate>=90?(assisted?'Refais une série sans les cases mémoire.':c.free?'Essaie maintenant le palier 1.':up?'Tu peux essayer le palier suivant.':'Garde ce rythme et augmente la difficulté si tu te sens prêt.'):g.solo?'Ralentis l’affichage ou travaille un seul type d’opération.':g.mem?'Essaie les cases mémoire ou reviens au rang précédent.':'Reprends une série en calcul seul ou en mémoire seule pour identifier la difficulté.';
+ const perStage=g.ns.length===1?'':g.ns.map((n,j)=>'<div class="listrow"><b>'+rules[n]+'</b><strong>'+rows.filter(r=>r.stage===j&&r.ok).length+' / '+c.count+'</strong></div>').join('');
+ $('result').innerHTML='<div class="between runhead"><div><h2>Bilan de la séance</h2><p>'+nameFor(c)+' · '+labelPal(c)+(assisted?' · Cases visibles':'')+'</p></div>'+action('quit',ico('x')+' Réglages','smallbtn')+'</div><div class="panel"><div class="performance"><div class="ring" style="--pct:'+rate+'%"><b>'+rate+' %</b></div><div><h2>'+score+' / '+total+' bonnes réponses</h2><p style="margin-top:7px">'+advice+'</p></div></div><div class="metrics"><div><strong>'+ (total-score-miss) +'</strong><small>Erreurs</small></div><div><strong>'+miss+'</strong><small>Hors délai</small></div><div><strong>'+(answered.length?sec(ms/1000):'—')+'</strong><small>Réponse moyenne</small></div></div>'+perStage+
+ '<p class="note">Temps de réponse mesuré une fois le calcul ou le nombre masqué. Les amorces ne sont pas notées.</p><div id="actions">'+action('retry','Refaire une série',up&&rate>=90?'outline':'primary')+
+ (up?action('faster','Palier '+(p+2)+' '+ico('arrow'),rate>=90?'primary':'outline'):c.free?action('first','Passer au palier 1','outline'):'')+action('quit','Réglages','outline')+'</div>'+
+ (saved?'':'<p class="note">Stockage indisponible : historique conservé jusqu’à la fermeture de cette page.</p>')+'</div><div class="panel" id="review"></div>';
+ errorsOnly=score!==total;review()
+}
+function modal(title,html,kind){
+ $('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('dialog').dataset.kind=kind;
+ if(!$('dialog').open)$('dialog').showModal()
+}
+function historyView(){
+ let list=hist.map((h,j)=>'<div class="listrow"><div><b>'+nameFor(h.c)+'</b><div class="detail">'+new Date(h.date).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+labelPal(h.c)+(h.c.assist&&h.c.mode!=='calc'&&h.c.rule!==0?' · Aidé':'')+'</div></div><div class="righttxt"><strong>'+h.rate+' %</strong><div class="detail">'+h.score+'/'+h.total+'</div></div><button class="outline" data-hist="'+j+'">Reprendre</button></div>').join('');
+ modal('Historique',hist.length?'<p style="margin-bottom:13px">Les 40 dernières séances. « Reprendre » restaure les réglages, avec de nouvelles questions au démarrage.</p><div id="histList">'+list+'</div>'+action('clearHist','Effacer l’historique','smallbtn danger'):'<p>Termine une séance pour retrouver ici ton score et ses réglages.</p>','hist')
+}
+function guide(){
+ modal('Guide d’entraînement','<div id="help"><h3>Par quoi commencer ?</h3><p>Fais 10 questions en <strong>calcul seul</strong>, puis 10 en <strong>mémoire seule</strong> au même rythme. Choisis ensuite le mode complet pour associer les deux. Les nouvelles séries sont aléatoires.</p><h3>Comment comparer ?</h3><p><strong>X fixe</strong> : retiens une seule cible. En <strong>1-back</strong>, compare au dernier résultat. En <strong>2-back</strong>, compare à celui d’il y a deux tours. En <strong>3-back</strong>, remonte de trois tours.</p><div class="example"><strong>Exemple en 2-back : 16, 8, 16, 5</strong><p style="margin-top:6px">Place 16 dans A, puis 8 dans B. Ne réponds pas pour ces deux amorces. Au troisième nombre, 16 égale A : <b>Correct</b>. Au quatrième, 5 diffère de B : <b>Incorrect</b>. Remplace alors le 8 par 5. Reviens à A et continue, même après une erreur.</p></div><p>Active les cases pour visualiser la rotation. La case verte désigne la référence du tour ou la prochaine case à remplir. Désactive l’aide pour évaluer ta mémoire sans indice.</p><h3>Comment accélérer ?</h3><p>Sans chrono, masque le calcul puis réponds. Avec le chrono, la pause précède chaque affichage. Les boutons de réponse n’apparaissent qu’après sa disparition. Une réponse rapide ne raccourcit pas le cycle. Une absence de réponse vaut une erreur. Les amorces suivent le même rythme sans être notées.</p><p style="margin-top:8px">Change un seul curseur à la fois ou choisis un des cinq paliers. Le palier 5 vise 0,75 s de pause, 2 s d’affichage et 2 s de réponse. Les quatre phases enchaînent X, 1-back, 2-back puis 3-back avec une nouvelle consigne entre les séries.</p><h3>Raccourcis</h3><p>← ou C : même valeur. → ou I : valeur différente. Chiffres, signe moins, retour arrière et Entrée pour le calcul seul. Espace pour avancer sans chrono. P ou Échap pour la pause.</p><h3>Données et scores</h3><p>Cette page indépendante ne fournit pas de classement officiel. Réglages et scores restent dans ce navigateur si le stockage local est autorisé. Aucun envoi de données.</p></div>','guide')
+}
+function stop(){
+ if(g.phase==='brief'&&!g.rows.length){quit();return}
+ if(g.phase!=='brief')pause();
+ modal('Quitter la séance ?','<p>Cette séance inachevée ne sera pas enregistrée. Tes réglages seront conservés.</p><div class="center" style="margin-top:19px">'+action('close','Continuer','outline')+action('quit','Quitter la séance')+'</div>','stop')
+}
+function closeModal(){if($('dialog').open)$('dialog').close()}
+const actions={
+ start:()=>start(),go:running,stop,pause,resume,quit:()=>{closeModal();quit()},
+ yes:()=>record(true),no:()=>record(false),submit:()=>{if(g.input&&/\d/.test(g.input))record(Number(g.input))},
+ mask:()=>{if(g.phase==='show'&&c.free)mask()},next:()=>{if(['hold','feedback'].includes(g.phase)&&c.free)next()},
+ retry:()=>start(),faster:()=>{pick('level',pal()+1);start()},first:()=>{pick('level',0);start()},
+ history:()=>{pause();historyView()},guide:()=>{pause();guide()},close:closeModal,
+ clearHist:()=>modal('Effacer les résultats ?','<p>Les scores seront supprimés de ce navigateur. Les réglages sont conservés.</p><div class="center" style="margin-top:18px">'+action('history','Annuler','outline')+action('eraseHist','Effacer')+'</div>','clear'),
+ eraseHist:()=>{hist=[];write(histKey,hist);historyView()},filter:()=>{errorsOnly=!errorsOnly;review()}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ const d=b.dataset;
+ if(d.act&&actions[d.act])actions[d.act]();
+ else if(d.key)typeKey(d.key);
+ else if(d.hist!==undefined){c=JSON.parse(JSON.stringify(hist[+d.hist].c));closeModal();quit()}
+ else for(let k of ['mode','level','rule'])if(d[k]!==undefined)pick(k,d[k])
+});
+document.addEventListener('keydown',e=>{
+ if(!g||e.altKey||e.ctrlKey||e.metaKey||$('dialog').open||g.phase==='done'||g.phase==='brief'||e.repeat)return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'||k==='p'){e.preventDefault();g.paused?resume():pause();return}
+ if(g.paused)return;
+ if(g.phase==='answer'){
+   if(g.solo){
+     if(k==='enter'){e.preventDefault();actions.submit();return}
+     if(/^[0-9]$/.test(k)||['-','backspace','delete'].includes(k)){e.preventDefault();typeKey(k==='-'?'sign':k.length>1?'erase':k)}
+   }else if(['arrowleft','arrowright','c','i'].includes(k)){e.preventDefault();record(k==='arrowleft'||k==='c')}
+ }
+ if(k===' '){e.preventDefault();if(c.free){if(g.phase==='show')mask();else actions.next()}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+</script>
+</body></html>
