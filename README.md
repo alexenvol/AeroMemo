@@ -1,6 +1,6 @@
 # AéroMémo – Mémoire de travail II
 
-[**Ouvrir le site d’entraînement**](https://aeromemo-psy1.sunshinyjackrabbit32.chatgpt.site) · Accès privé
+[**Ouvrir le site d’entraînement**](https://alexenvol.github.io/AeroMemo/)
 
 AéroMémo permet de travailler le calcul mental et la mémoire séparément, puis de les combiner dans une même séance.
 
